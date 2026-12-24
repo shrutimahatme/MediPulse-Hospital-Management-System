@@ -1,13 +1,13 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { getPatientById, addMedicalHistory } from "../../utils/patientStorage";
-import { useState } from "react";
+import { getPatientById, addMedicalHistory, getMedicalHistory } from "../../utils/patientStorage";
+import { useState, useEffect, useMemo } from "react";
 import jsPDF from "jspdf";
 import "./patients.css";
 
 export default function PatientProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [patient, setPatient] = useState(null);
+  const patient = useMemo(() => getPatientById(id), [id]);
   const [history, setHistory] = useState([]);
 
   const [record, setRecord] = useState({
@@ -15,12 +15,10 @@ export default function PatientProfile() {
   });
 
   useEffect(() => {
-    const patientData = getPatientById(id);
-    if (patientData) {
-      setPatient(patientData);
+    if (patient) {
       setHistory(getMedicalHistory(id));
     }
-  }, [id]);
+  }, [id, patient]);
 
   if (!patient) return <h2>Patient not found</h2>;
 

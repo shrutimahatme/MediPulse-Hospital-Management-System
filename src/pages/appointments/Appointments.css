@@ -2,7 +2,7 @@
 
 .appointments {
   padding: 28px;
-  width: 85vw;
+  /* width: 85vw; */
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   background: #ffffff;
 }
@@ -59,13 +59,13 @@
 
 .filter-bar .active {
   background: white;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   font-weight: 600;
 }
 
 /* SECTION TITLE */
 
-.section-title {
+.section-title-appoi {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -75,20 +75,23 @@
 }
 
 /* LIST */
+.machinery-section {
+  background: #f9fbfd;
+}
 
 .appointments-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 22px;
 }
 
 /* CARD */
 
-.appointment-card {
+.appointment-people {
   background: #ffffff;
   border-radius: 16px;
   padding: 18px 20px;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -106,7 +109,7 @@
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #4f8cff, #8b5cf6);
+  background: linear-gradient(135deg, #a5d8ff, #2a9df4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -154,15 +157,30 @@
 /* STATUS COLORS */
 
 .status.pending,
-.status.scheduled { background:#e0ecff; color:#2563eb; }
+.status.scheduled {
+  background: #e0ecff;
+  color: #2563eb;
+}
 
-.status.inprogress { background:#fef3c7; color:#b45309; }
+.status.inprogress {
+  background: #fef3c7;
+  color: #b45309;
+}
 
-.status.done { background:#dcfce7; color:#15803d; }
+.status.done {
+  background: #dcfce7;
+  color: #15803d;
+}
 
-.status.cancelled { background:#fee2e2; color:#b91c1c; }
+.status.cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
 
-.status.critical { background:#7f1d1d; color:white; }
+.status.critical {
+  background: #7f1d1d;
+  color: white;
+}
 
 /* RIGHT */
 
@@ -193,7 +211,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0, 0, 0, 0.4);
   display: grid;
   place-items: center;
   z-index: 99;

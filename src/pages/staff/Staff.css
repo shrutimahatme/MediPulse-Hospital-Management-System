@@ -1,7 +1,4 @@
-/* ================= ROOT ================= */
-
 .staff {
-    width: 85vw;
     padding: 28px;
     /* padding-top: 1000px; */
     background: #f7f8fc;
@@ -9,7 +6,6 @@
     /* overflow: hidden; */
 }
 
-/* ================= HEADER ================= */
 
 .staff-header {
     display: flex;
@@ -101,17 +97,17 @@
     box-shadow: 0 14px 28px rgba(0, 0, 0, 0.08);
 }
 
-.avatar {
+.staff-profile {
     width: 62px;
     height: 62px;
+    padding: 10px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #4f46e5, #9333ea);
     display: grid;
     place-items: center;
-    font-weight: 700;
+    background: linear-gradient(100deg, #65bcff, #2a9df4);
+    border-radius: 50%;
     color: white;
     font-size: 20px;
-    flex-shrink: 0;
 }
 
 .staff-info {

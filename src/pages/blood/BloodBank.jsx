@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   getBloodStock,
   saveBloodStock,
   updateBloodUnit,
-  addDonor,
-  getDonors
+  addDonor
 } from "../../utils/bloodStorage";
 import "./blood.css";
 
@@ -20,7 +19,15 @@ const defaultStock = [
 ];
 
 export default function BloodBank() {
-  const [stock, setStock] = useState([]);
+  const [stock, setStock] = useState(() => {
+    const data = getBloodStock();
+    if (data.length === 0) {
+      saveBloodStock(defaultStock);
+      return defaultStock;
+    } else {
+      return data;
+    }
+  });
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
 
@@ -31,16 +38,6 @@ export default function BloodBank() {
     phone: "",
     lastDonation: ""
   });
-
-  useEffect(() => {
-    const data = getBloodStock();
-    if (data.length === 0) {
-      saveBloodStock(defaultStock);
-      setStock(defaultStock);
-    } else {
-      setStock(data);
-    }
-  }, []);
 
   const filtered = stock.filter(b =>
     b.type.toLowerCase().includes(search.toLowerCase())

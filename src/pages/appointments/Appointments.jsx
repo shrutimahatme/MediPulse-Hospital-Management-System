@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useMemo, useRef } from "react";
 import {
   getAppointments,
   saveAppointments,
@@ -61,7 +61,15 @@ const defaultAppointments = [
 /* ---------------- COMPONENT ---------------- */
 
 export default function Appointments() {
-  const [appointments, setAppointments] = useState([]);
+  const [appointments, setAppointments] = useState(() => {
+    const data = getAppointments();
+    if (data.length === 0) {
+      saveAppointments(defaultAppointments);
+      return defaultAppointments;
+    } else {
+      return data;
+    }
+  });
   const [filter, setFilter] = useState("today");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -77,24 +85,19 @@ export default function Appointments() {
     status: "Pending"
   });
 
-  /* ---------------- LOAD DATA ---------------- */
-
-  useEffect(() => {
-    const data = getAppointments();
-    if (data.length === 0) {
-      saveAppointments(defaultAppointments);
-      setAppointments(defaultAppointments);
-    } else {
-      setAppointments(data);
-    }
-  }, []);
+  const idRef = useRef(1000);
 
   /* ---------------- DATE HELPERS ---------------- */
 
   const getDateOnly = (d) => new Date(d).toISOString().split("T")[0];
 
-  const today = getDateOnly(new Date());
-  const tomorrow = getDateOnly(new Date(Date.now() + 86400000));
+  const todayDate = useMemo(() => new Date(), []);
+  const today = useMemo(() => getDateOnly(todayDate), [todayDate]);
+  const tomorrow = useMemo(() => {
+    const t = new Date(todayDate);
+    t.setDate(t.getDate() + 1);
+    return getDateOnly(t);
+  }, [todayDate]);
 
   const filteredAppointments = appointments
     .filter(a => {
@@ -124,7 +127,8 @@ export default function Appointments() {
     if (editing) {
       updateAppointment({ ...editing, ...form });
     } else {
-      addAppointment({ id: "APT" + Date.now(), ...form });
+      idRef.current++;
+      addAppointment({ id: "APT" + idRef.current, ...form });
     }
 
     setAppointments(getAppointments());
@@ -181,7 +185,7 @@ export default function Appointments() {
       </div>
 
       {/* SECTION TITLE */}
-      <h3 className="section-title">{getSectionTitle()}</h3>
+      <h3 className="section-title-appoi">{getSectionTitle()}</h3>
 
       {/* LIST */}
       <div className="appointments-list">
@@ -190,7 +194,7 @@ export default function Appointments() {
         )}
 
         {filteredAppointments.map(a => (
-          <div key={a.id} className="appointment-card">
+          <div key={a.id} className="appointment-people">
 
             <div className="appointment-left">
               <div className="time-circle">{shortTime(a.time)}</div>

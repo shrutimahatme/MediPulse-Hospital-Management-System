@@ -79,7 +79,7 @@ export default function AddStaff() {
         {error && <p className="error-msg">{error}</p>}
         
         <div className="form-actions">
-          <button className="cancel" onClick={() => navigate("/staff")}>Cancel</button>
+          <button className="cancel" onClick={() => navigate("/dashboard/staff")}>Cancel</button>
           <button className="save" onClick={handleSave}>Save Staff</button>
         </div>
       </div>

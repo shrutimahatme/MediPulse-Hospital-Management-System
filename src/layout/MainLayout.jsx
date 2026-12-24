@@ -7,7 +7,7 @@ export default function MainLayout() {
     <div className="layout">
       <Sidebar />
 
-      <div style={{ width: "200%" }}>
+      <div style={{ width: "100%" }}>
         <Outlet />   {/* All pages render here */}
       </div>
     </div>

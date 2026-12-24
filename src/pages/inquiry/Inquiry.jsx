@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
     getInquiries,
     updateInquiry,
@@ -7,12 +7,8 @@ import {
 import "./inquiry.css";
 
 export default function Inquiry() {
-    const [list, setList] = useState([]);
-    const [filter, setFilter] = useState("All");
-
-    useEffect(() => {
-        setList(getInquiries());
-    }, []);
+    const [list, setList] = useState(() => getInquiries());
+    const [filter, setFilter] = useState("");
 
     const changeStatus = (inq, status) => {
         updateInquiry({ ...inq, status });

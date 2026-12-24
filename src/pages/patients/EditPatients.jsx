@@ -1,37 +1,34 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { getPatientById, updatePatient } from "../../utils/patientStorage";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import "./patients.css";
 
 export default function EditPatient() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const patient = useMemo(() => getPatientById(id), [id]);
   const [form, setForm] = useState(null);
-  const [error, setError] = useState("");
 
   useEffect(() => {
-    const patient = getPatientById(id);
-    if (!patient) {
-      setError("Patient not found");
-      return;
+    if (patient) {
+      setForm(patient);
     }
-    setForm(patient);
-  }, [id]);
+  }, [patient]);
 
   const handleUpdate = () => {
-    if (!form.name || !form.age) {
-      setError("Name and Age are required");
+    if (!form.name || form.age === "" || form.age === null) {
+      alert("Name and Age are required");
       return;
     }
     updatePatient(form);
     navigate(`/patients/${id}`);
   };
 
-  if (error && !form) {
+  if (!patient) {
     return (
       <div className="patients">
         <h2>Edit Patient</h2>
-        <p className="error-msg">{error}</p>
+        <p className="error-msg">Patient not found</p>
         <button onClick={() => navigate(-1)} className="cancel">Go Back</button>
       </div>
     );
@@ -55,7 +52,7 @@ export default function EditPatient() {
           placeholder="Age"
           type="number"
           value={form.age} 
-          onChange={e => setForm({...form, age: e.target.value})}
+          onChange={e => setForm({...form, age: Number(e.target.value)})}
         />
         <input 
           placeholder="Gender"
@@ -77,8 +74,6 @@ export default function EditPatient() {
           value={form.diagnosis} 
           onChange={e => setForm({...form, diagnosis: e.target.value})}
         ></textarea>
-
-        {error && <p className="error-msg">{error}</p>}
 
         <div className="form-actions">
           <button onClick={() => navigate(-1)} className="cancel">Cancel</button>

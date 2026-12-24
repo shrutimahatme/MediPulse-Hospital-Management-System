@@ -7,15 +7,12 @@ export default function StaffProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [staff, setStaff] = useState(null);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     const staffData = getStaffById(id);
-    if (!staffData) {
-      setError("Staff member not found");
-      return;
+    if (staffData) {
+      setStaff(staffData);
     }
-    setStaff(staffData);
   }, [id]);
 
   const toggleStatus = () => {
@@ -27,19 +24,7 @@ export default function StaffProfile() {
     setStaff(updated);
   };
 
-  if (error) {
-    return (
-      <div className="staff">
-        <h2>Staff Profile</h2>
-        <p className="error-msg">{error}</p>
-        <button onClick={() => navigate("/staff")} className="back-btn">← Back to Staff</button>
-      </div>
-    );
-  }
-
-  if (!staff) {
-    return <div className="staff"><h2>Loading...</h2></div>;
-  }
+  if (!staff) return <h2>Staff member not found</h2>;
 
   return (
     <div className="staff">

@@ -1,14 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getDonors, deleteDonor } from "../../utils/bloodStorage";
 import "./donors.css";
 
 export default function Donors() {
-  const [donors, setDonors] = useState([]);
+  const [donors, setDonors] = useState(() => getDonors());
   const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    setDonors(getDonors());
-  }, []);
 
   const filtered = donors.filter(d =>
     d.name.toLowerCase().includes(search.toLowerCase()) ||

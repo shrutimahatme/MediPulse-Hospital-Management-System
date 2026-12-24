@@ -71,7 +71,7 @@ export default function Dashboard() {
           const TrendIcon = stat.trend === "up" ? TrendingUp : TrendingDown;
 
           return (
-            <div className="stat-card" key={index}>
+            <div className="stat-card-1" key={index}>
               <div className="stat-top">
                 <span>{stat.title}</span>
                 <Icon size={20} />

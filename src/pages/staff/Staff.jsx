@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getStaff, saveStaff, deleteStaff } from "../../utils/staffStorage";
 import { demoStaff } from "./staffData";
@@ -6,19 +6,17 @@ import "./staff.css";
 
 export default function Staff() {
   const navigate = useNavigate();
-  const [staff, setStaff] = useState([]);
-  const [filter, setFilter] = useState("All");
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
+  const [staff, setStaff] = useState(() => {
     const data = getStaff();
     if (data.length === 0) {
       saveStaff(demoStaff);
-      setStaff(demoStaff);
+      return demoStaff;
     } else {
-      setStaff(data);
+      return data;
     }
-  }, []);
+  });
+  const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
 
   const filtered = staff.filter(s => {
     const roleMatch = filter === "All" || s.role === filter;
@@ -43,7 +41,7 @@ export default function Staff() {
           <h2>Staff Management</h2>
           <p>Manage hospital staff and personnel</p>
         </div>
-        <button onClick={() => navigate("/staff/add")}>+ Add Staff Member</button>
+        <button onClick={() => navigate("/dashboard/staff/add")}>+ Add Staff Member</button>
       </div>
 
       <input
@@ -75,10 +73,10 @@ export default function Staff() {
             <div className="staff-card" key={s.id}>
               <div 
                 className="staff-card-content"
-                onClick={() => navigate(`/staff/${s.id}`)}
+                // onClick={() => navigate(`/staff/${s.id}`)}
                 style={{ flex: 1, cursor: "pointer" }}
               >
-                <div className="avatar">{s.name.split(" ").map(w => w[0]).join("")}</div>
+                <div className="staff-profile">{s.name.split(" ").map(w => w[0]).join("")}</div>
                 <div className="staff-info">
                   <h3>{s.name} <span className="id">{s.id}</span></h3>
                   <p>{s.role} • {s.department}</p>
@@ -93,7 +91,7 @@ export default function Staff() {
               
               <button 
                 className="delete-btn"
-                onClick={() => handleDelete(s.id)}
+                onClick={(e) => { e.stopPropagation(); handleDelete(s.id); }}
                 style={{ 
                   padding: "8px 12px", 
                   backgroundColor: "#e74c3c", 

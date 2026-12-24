@@ -1,7 +1,6 @@
 /* ========== ROOT PAGE ========== */
 
 .billing {
-  width: 85vw;
   padding: 28px;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   background: #f7f8fc;
@@ -347,4 +346,19 @@
   .create-card {
     width: 100%;
   }
+}
+
+
+
+.create-button{
+  padding: 5px 10px;
+  background-color: #2a9df4;
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 5px;
+}
+
+.create-button:hover{
+  background-color: #0089f2;
 }

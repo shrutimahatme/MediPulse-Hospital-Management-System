@@ -11,36 +11,102 @@ function Login() {
   const navigate = useNavigate();
 
   const [isActive, setIsActive] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // ERP LOGIN
+  // ERP LOGIN STATES
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
+  const [showOtpBox, setShowOtpBox] = useState(false);
 
-  // INQUIRY
+  // INQUIRY STATES
   const [inqName, setInqName] = useState("");
   const [inqComplaint, setInqComplaint] = useState("");
 
+  // FEEDBACK STATES
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  /* ---------------- ERP LOGIN ---------------- */
-
-  const handleLogin = (system) => {
+  // Helper to reset messages when switching tabs
+  const handleToggle = (status) => {
+    setIsActive(status);
     setError("");
     setSuccess("");
-
-    if (system === "ERP" && id === "ERP_100" && password === "erp@123") {
-      dispatch(login({ system, id }));
-      dispatch(switchSystem(system));
-      navigate("/");
-    } else {
-      setError("Invalid credentials");
+    // Reset OTP states if switching away
+    if (!status) {
+      setShowOtpBox(false);
+      setOtp("");
     }
   };
 
-  /* ---------------- INQUIRY SUBMIT ---------------- */
+  /* ================= ERP LOGIN ================= */
+  const handleLoginSubmit = async (e) => {
+    if (e) e.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
 
-  const handleInquirySubmit = () => {
+    try {
+      const res = await fetch("http://localhost:5000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: id, password }),
+      });
+
+      const data = await res.json();
+
+      if (data.otpRequired) {
+        setShowOtpBox(true);
+        setSuccess("OTP sent to your email.");
+      } else {
+        setError(data.message || "Login failed");
+      }
+    } catch (err) {
+      setError("Server error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ================= VERIFY OTP ================= */
+  const handleVerifyOtp = async () => {
+    setError("");
+    setLoading(true);
+
+    try {
+      const res = await fetch("http://localhost:5000/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: id, otp }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        dispatch(login({ system: "ERP", id, role: data.role }));
+        dispatch(switchSystem("ERP"));
+
+        const roleRedirectMap = {
+          admin: "/dashboard",
+          doctor: "/dashboard/doctorTaskPanel",
+          patient: "/dashboard/MyAppointments",
+          receptionist: "/dashboard/appointments",
+        };
+
+        navigate(roleRedirectMap[data.role] || "/dashboard");
+      } else {
+        setError(data.message || "Invalid OTP");
+      }
+    } catch (err) {
+      setError("OTP verification failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ================= INQUIRY SUBMIT ================= */
+  const handleInquirySubmit = (e) => {
+    e.preventDefault();
     setError("");
     setSuccess("");
 
@@ -54,110 +120,129 @@ function Login() {
       name: inqName,
       complaint: inqComplaint,
       status: "New",
-      date: new Date().toLocaleString()
+      date: new Date().toLocaleString(),
     });
 
     setSuccess("Inquiry submitted successfully");
-
     setInqName("");
     setInqComplaint("");
   };
 
   return (
-    <div className={`container ${isActive ? "active" : ""}`}>
+    <div className="login-page">
+      <div className={`container-login ${isActive ? "active" : ""}`} id="container">
+        
+        {/* LOGIN FORM (Right side when active) */}
+        <div className="form-container sign-up">
+          <form onSubmit={showOtpBox ? (e) => e.preventDefault() : handleLoginSubmit}>
+            <h1>LOGIN</h1>
+            <span>Use your credentials</span>
+            
+            <input
+              type="email"
+              placeholder="ERP Email ID"
+              value={id}
+              onChange={(e) => setId(e.target.value)}
+              disabled={showOtpBox}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={showOtpBox}
+              required
+            />
 
-      {/* ================= ERP LOGIN ================= */}
-      <div className="form-container sign-up">
-        <form onSubmit={(e) => e.preventDefault()}>
-          <h1>Admin Login</h1>
+            {/* OTP BOX */}
+            {showOtpBox && (
+              <div className="otp-container">
+                <span className="otp-instruction">Please enter the 6-digit code sent to your email</span>
+                <input
+                  type="text"
+                  placeholder="000000"
+                  maxLength="6"
+                  className="otp-input"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  autoFocus
+                />
+                <button 
+                  className="container-button verify-btn" 
+                  type="button" 
+                  onClick={handleVerifyOtp}
+                  disabled={loading || otp.length < 6}
+                >
+                  {loading ? "Verifying..." : "Verify OTP"}
+                </button>
+                <p className="resend-text" onClick={handleLoginSubmit}>
+                  Didn't receive code? <span>Resend</span>
+                </p>
+              </div>
+            )}
 
-          <input
-            type="text"
-            placeholder="Enter ERP ID"
-            value={id}
-            onChange={(e) => setId(e.target.value)}
-          />
+            {/* DEFAULT LOGIN BUTTON */}
+            {!showOtpBox && (
+              <button className="container-button" type="submit" disabled={loading}>
+                {loading ? "Logging in..." : "Log In"}
+              </button>
+            )}
 
-          <input
-            type="password"
-            placeholder="Enter Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-
-          <button type="button" onClick={() => handleLogin("ERP")}>
-            Log In
-          </button>
-
-          {error && <p className="error-msg">{error}</p>}
-        </form>
-      </div>
-
-      {/* ================= INQUIRY ================= */}
-      <div className="form-container sign-in">
-        <form onSubmit={(e) => e.preventDefault()}>
-          <h1>Inquiry</h1>
-
-          <input
-            type="text"
-            placeholder="Enter your name"
-            value={inqName}
-            onChange={(e) => setInqName(e.target.value)}
-          />
-
-          <textarea
-            placeholder="Enter your complaint"
-            value={inqComplaint}
-            onChange={(e) => setInqComplaint(e.target.value)}
-            rows="3"
-          ></textarea>
-
-          <button type="button" onClick={handleInquirySubmit}>
-            Submit
-          </button>
-
-          {error && <p className="error-msg">{error}</p>}
-          {success && <p style={{ color: "green", marginTop: 8 }}>{success}</p>}
-        </form>
-      </div>
-
-      {/* ================= TOGGLE ================= */}
-      <div className="toggle-container">
-        <div className="toggle">
-
-          <div className="toggle-panel toggle-left">
-            <h1>Inquiry</h1>
-            <p>Make a complaint</p>
-            <button
-              className="hidden"
-              onClick={() => {
-                setIsActive(false);
-                setError("");
-                setSuccess("");
-              }}
-            >
-              ← here
-            </button>
-          </div>
-
-          <div className="toggle-panel toggle-right">
-            <h1>Admin Login</h1>
-            <p>Switch to ERP</p>
-            <button
-              className="hidden"
-              onClick={() => {
-                setIsActive(true);
-                setError("");
-                setSuccess("");
-              }}
-            >
-              ERP →
-            </button>
-          </div>
-
+            {error && <p className="error-msg">{error}</p>}
+            {success && <p className="success-msg">{success}</p>}
+          </form>
         </div>
-      </div>
 
+        {/* INQUIRY FORM (Left side) */}
+        <div className="form-container sign-in">
+          <form onSubmit={handleInquirySubmit}>
+            <h1>INQUIRY</h1>
+            <span>We are here to help</span>
+            <input
+              type="text"
+              placeholder="Name"
+              value={inqName}
+              onChange={(e) => setInqName(e.target.value)}
+              required
+            />
+            <textarea
+              placeholder="Describe your complaint..."
+              value={inqComplaint}
+              onChange={(e) => setInqComplaint(e.target.value)}
+              rows="4"
+              required
+            ></textarea>
+            <button className="container-button" type="submit">
+              Submit Inquiry
+            </button>
+            
+            {error && <p className="error-msg">{error}</p>}
+            {success && <p className="success-msg">{success}</p>}
+          </form>
+        </div>
+
+        {/* TOGGLE PANELS */}
+        <div className="toggle-container">
+          <div className="toggle">
+            <div className="toggle-panel toggle-left">
+              <h1>Welcome Back!</h1>
+              <p>Need to report an issue or ask a question?</p>
+              <button className="hidden" onClick={() => handleToggle(false)}>
+                Go to Inquiry
+              </button>
+            </div>
+            <div className="toggle-panel toggle-right">
+              <h1>Hello, Friend!</h1>
+              <p>Access your medical dashboard and ERP system</p>
+              <button className="hidden" onClick={() => handleToggle(true)}>
+                Go to Login
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 }

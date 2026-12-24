@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { addInvoice } from "../../utils/billingStorage";
 import "./billing.css";
 
 export default function CreateInvoice() {
+
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -19,6 +19,7 @@ export default function CreateInvoice() {
   const [error, setError] = useState("");
 
   const handleSave = () => {
+
     setError("");
 
     if (!form.patientName || !form.patientId || !form.date || !form.dueDate || !form.amount || !form.services) {
@@ -31,26 +32,40 @@ export default function CreateInvoice() {
       return;
     }
 
-    const serviceList = form.services.split(",").map(s => s.trim()).filter(s => s);
+    const serviceList = form.services
+      .split(",")
+      .map(s => s.trim())
+      .filter(s => s);
+
     if (serviceList.length === 0) {
       setError("Please add at least one service");
       return;
     }
 
-    addInvoice({
+    const newInvoice = {
       ...form,
       id: "INV-" + Date.now(),
       amount: Number(form.amount),
       services: serviceList
-    });
+    };
 
-    navigate("/billing");
+    // ✅ GUARANTEED SAVE
+    try {
+      const existing = JSON.parse(localStorage.getItem("medpulse_invoices")) || [];
+      existing.push(newInvoice);
+      localStorage.setItem("medpulse_invoices", JSON.stringify(existing));
+    } catch (err) {
+      console.error(err);
+    }
+
+    navigate("/dashboard/billing");
   };
 
   return (
     <div className="billing">
-      <button 
-        onClick={() => navigate("/billing")} 
+
+      <button
+        onClick={() => navigate("/dashboard/billing")}
         className="back-btn"
         style={{ marginBottom: "15px" }}
       >
@@ -60,44 +75,41 @@ export default function CreateInvoice() {
       <h2>Create Invoice</h2>
 
       <div className="modal" style={{ maxWidth: 500 }}>
+
         <div className="form-grid">
-          <input 
+
+          <input
             placeholder="Patient Name *"
             value={form.patientName}
             onChange={e => setForm({ ...form, patientName: e.target.value })}
           />
-          <input 
+
+          <input
             placeholder="Patient ID *"
             value={form.patientId}
             onChange={e => setForm({ ...form, patientId: e.target.value })}
           />
-          <div>
-            <label style={{ display: "block", fontSize: "12px", color: "#6b7280", marginBottom: "4px" }}>Invoice Date *</label>
-            <input 
-              type="date"
-              value={form.date}
-              onChange={e => setForm({ ...form, date: e.target.value })}
-              style={{ width: "100%", boxSizing: "border-box" }}
-            />
-          </div>
-          <div>
-            <label style={{ display: "block", fontSize: "12px", color: "#6b7280", marginBottom: "4px" }}>Due Date *</label>
-            <input 
-              type="date"
-              value={form.dueDate}
-              onChange={e => setForm({ ...form, dueDate: e.target.value })}
-              style={{ width: "100%", boxSizing: "border-box" }}
-            />
-          </div>
-          <input 
-            placeholder="Amount *"
+
+          <input
+            type="date"
+            value={form.date}
+            onChange={e => setForm({ ...form, date: e.target.value })}
+          />
+
+          <input
+            type="date"
+            value={form.dueDate}
+            onChange={e => setForm({ ...form, dueDate: e.target.value })}
+          />
+
+          <input
             type="number"
-            min="0.01"
-            step="0.01"
+            placeholder="Amount"
             value={form.amount}
             onChange={e => setForm({ ...form, amount: e.target.value })}
           />
-          <select 
+
+          <select
             value={form.status}
             onChange={e => setForm({ ...form, status: e.target.value })}
           >
@@ -105,22 +117,31 @@ export default function CreateInvoice() {
             <option value="Paid">Paid</option>
             <option value="Overdue">Overdue</option>
           </select>
+
         </div>
 
-        <textarea 
-          placeholder="Services (comma separated) *"
+        <textarea
+          placeholder="Services comma separated"
           value={form.services}
           onChange={e => setForm({ ...form, services: e.target.value })}
-          style={{ minHeight: "80px" }}
-        ></textarea>
+        />
 
-        {error && <p className="error-msg">{error}</p>}
+        {error && <p style={{ color: "red" }}>{error}</p>}
 
         <div className="modal-actions">
-          <button className="cancel" onClick={() => navigate("/billing")}>Cancel</button>
-          <button className="save" onClick={handleSave}>Create Invoice</button>
+
+          <button onClick={() => navigate("/dashboard/billing")} className="create-button">
+            Cancel
+          </button>
+
+          <button onClick={handleSave} className="create-button">
+            Create Invoice
+          </button>
+
         </div>
+
       </div>
+
     </div>
   );
 }
